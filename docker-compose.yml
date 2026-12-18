@@ -1,0 +1,11 @@
+services:
+  railsight:
+    build: .
+    container_name: railsight-adas
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./models:/app/models:ro
+      - ./sample_data:/app/sample_data:ro
+      - ./data:/app/data
+    restart: unless-stopped

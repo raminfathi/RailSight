@@ -1,0 +1,157 @@
+{
+  "model_file": "signals.onnx",
+  "task": "detect",
+  "imgsz": 640,
+  "classes": {
+    "0": {
+      "raw_name": "2_Yellow_signal",
+      "name": "double_yellow_signal",
+      "role": "main_signal_caution"
+    },
+    "1": {
+      "raw_name": "Odometer sign",
+      "name": "kilometer_post",
+      "role": "wayside_info"
+    },
+    "2": {
+      "raw_name": "Green_Signal",
+      "name": "green_signal",
+      "role": "main_signal_proceed"
+    },
+    "3": {
+      "raw_name": "reduce speed sign",
+      "name": "reduce_speed_sign",
+      "role": "speed_restriction"
+    },
+    "4": {
+      "raw_name": "Simaphor_Signal",
+      "name": "semaphore_signal",
+      "role": "main_signal_caution"
+    },
+    "5": {
+      "raw_name": "Red_NLine",
+      "name": "red_nline",
+      "role": "adjacent_signal"
+    },
+    "6": {
+      "raw_name": "Non_Color_Signal",
+      "name": "dark_signal",
+      "role": "main_signal_caution"
+    },
+    "7": {
+      "raw_name": "Yellow_Signal",
+      "name": "yellow_signal",
+      "role": "main_signal_caution"
+    },
+    "8": {
+      "raw_name": "behind_Signal",
+      "name": "behind_signal",
+      "role": "ignored_backside"
+    },
+    "9": {
+      "raw_name": "Red_Signal",
+      "name": "red_signal",
+      "role": "main_signal_stop"
+    },
+    "10": {
+      "raw_name": "behind the sign",
+      "name": "behind_sign",
+      "role": "ignored_backside"
+    },
+    "11": {
+      "raw_name": "Approaching_the_station_sign",
+      "name": "approaching_station_sign",
+      "role": "wayside_info"
+    },
+    "12": {
+      "raw_name": "Station_area_sign",
+      "name": "station_area_sign",
+      "role": "wayside_info"
+    },
+    "13": {
+      "raw_name": "worker in line",
+      "name": "worker_on_track",
+      "role": "hazard_alert_sign"
+    },
+    "14": {
+      "raw_name": "intersection of rail lines and roads",
+      "name": "level_crossing_sign",
+      "role": "hazard_alert_sign"
+    },
+    "15": {
+      "raw_name": "Stop sign",
+      "name": "stop_sign",
+      "role": "mandatory_stop_sign"
+    },
+    "16": {
+      "raw_name": "Green_NLine",
+      "name": "green_nline",
+      "role": "adjacent_signal"
+    },
+    "17": {
+      "raw_name": "Yellow_NLine",
+      "name": "yellow_nline",
+      "role": "adjacent_signal"
+    },
+    "18": {
+      "raw_name": "degage sign",
+      "name": "degage_clearance_sign",
+      "role": "wayside_info"
+    },
+    "19": {
+      "raw_name": "Speed limit removal",
+      "name": "speed_limit_removal",
+      "role": "speed_release"
+    },
+    "20": {
+      "raw_name": "Slope sign",
+      "name": "slope_sign",
+      "role": "track_advisory_sign"
+    },
+    "21": {
+      "raw_name": "Approaching the place of deceleration",
+      "name": "approach_deceleration_sign",
+      "role": "speed_restriction"
+    },
+    "22": {
+      "raw_name": "Curve sign",
+      "name": "curve_sign",
+      "role": "track_advisory_sign"
+    },
+    "23": {
+      "raw_name": "2_Yellow_NLine",
+      "name": "double_yellow_nline",
+      "role": "adjacent_signal"
+    }
+  },
+  "onnx_io": {
+    "inputs": [
+      {
+        "name": "images",
+        "shape": [
+          1,
+          3,
+          640,
+          640
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "name": "output0",
+        "shape": [
+          1,
+          28,
+          8400
+        ]
+      }
+    ]
+  },
+  "cpu_benchmark": {
+    "mean_ms": 143.93,
+    "p50_ms": 136.2,
+    "p95_ms": 193.74,
+    "fps": 6.95,
+    "cpu_threads": 8
+  }
+}

@@ -1,0 +1,28 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Frontend (Node / Vite)
+frontend/node_modules/
+frontend/dist/
+
+# Large model weights & local videos (distributed via GitHub Releases)
+weights/
+models/*.onnx
+sample_data/*.mp4
+sample_data/*.avi
+sample_data/*.mkv
+sample_data/*.mov
+*.mp4
+
+# Local runtime Black-Box data & snapshots
+data/
+*.db
+
+# Editor & Environment
+.env
+.vscode/
+.DS_Store
+Thumbs.db

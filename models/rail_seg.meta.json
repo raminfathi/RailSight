@@ -1,0 +1,86 @@
+{
+  "model_file": "rail_seg.onnx",
+  "task": "segment",
+  "imgsz": 640,
+  "classes": {
+    "0": {
+      "raw_name": "Rail",
+      "name": "rail",
+      "role": "track_primary"
+    },
+    "1": {
+      "raw_name": "Obsticle_OC",
+      "name": "obstacle",
+      "role": "hazard"
+    },
+    "2": {
+      "raw_name": "pepole",
+      "name": "person",
+      "role": "hazard"
+    },
+    "3": {
+      "raw_name": "Train",
+      "name": "train",
+      "role": "hazard"
+    },
+    "4": {
+      "raw_name": "beside_Rail",
+      "name": "beside_rail",
+      "role": "track_buffer"
+    },
+    "5": {
+      "raw_name": "Animal",
+      "name": "animal",
+      "role": "hazard"
+    },
+    "6": {
+      "raw_name": "Vehicle",
+      "name": "vehicle",
+      "role": "hazard"
+    },
+    "7": {
+      "raw_name": "Motor_Bicycle",
+      "name": "motorcycle_bicycle",
+      "role": "hazard"
+    }
+  },
+  "onnx_io": {
+    "inputs": [
+      {
+        "name": "images",
+        "shape": [
+          1,
+          3,
+          640,
+          640
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "name": "output0",
+        "shape": [
+          1,
+          44,
+          8400
+        ]
+      },
+      {
+        "name": "output1",
+        "shape": [
+          1,
+          32,
+          160,
+          160
+        ]
+      }
+    ]
+  },
+  "cpu_benchmark": {
+    "mean_ms": 189.98,
+    "p50_ms": 176.05,
+    "p95_ms": 244.46,
+    "fps": 5.26,
+    "cpu_threads": 8
+  }
+}
