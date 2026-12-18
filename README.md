@@ -9,9 +9,41 @@
 
 **RailSight** is an open-source, CPU-friendly **Cab-View Railway Perception, Safety Engineering, and Adverse Weather Evaluation Platform**. Built on research published in *Transportation Research Record (TRR / SAGE, 2026)*, it fuses real-time dual-model ONNX computer vision with **1435 mm standard-gauge monocular depth estimation**, **UIC longitudinal braking physics**, **SPAD-aware signal supervision**, and an interactive **ETCS DMI-inspired web cockpit**.
 
-> Companion railway engineering project to **[RailGuard Pro]** *(Go / Fyne / SQLite railway dispatching & train braking simulator)*.
+## Live Demo & Multi-Scenario Showcase
+
+<!-- TIP: After pushing to GitHub, open README.md in GitHub's web editor and drag-and-drop your 25-second .mp4 screen recording right here to embed a native HD video player! -->
 
 ![RailSight ETCS DMI Cockpit](docs/assets/cockpit-demo.png)
+
+### Multi-Clip Cab-View Evaluation (`Scenarios` Switcher + Timeline Scrubber)
+
+| Scenario 1: Curved Urban Track & Ego-Track Isolation | Scenario 2: Mainline `ON_RAIL` Hazard & Auto-Braking | Scenario 3: TRR 2026 Weather Lab & Curved BEV Radar |
+| :---: | :---: | :---: |
+| ![Scenario 1](docs/assets/clip1_urban.png) | ![Scenario 2](docs/assets/clip2_curves.png) | ![Scenario 3](docs/assets/clip3_weather.png) |
+| Savitzky-Golay curved rail stabilization + parallel-track rejection + `1435mm` gauge tracking | Real-time `ON_RAIL` obstacle detection + automated braking stop + 3-clip scenario switcher | Live procedural adverse weather degradation + curved Frenet BEV projection + adhesion `μ` coupling |
+
+---
+
+## Quantitative TRR 2026 Weather Stress-Test Benchmark (CPU-Only ONNX)
+
+Evaluated automatically via `scripts/benchmark_weather.py` across **3 real Cab-View clips** (`18` sampled scenes × `21` conditions = `378` CPU ONNX inferences on an *Intel Core i7-4800MQ*, mean segmentation latency **`114.3 ms`**):
+
+![TRR 2026 Adverse Weather Benchmark](docs/assets/trr_weather_benchmark.png)
+
+| Condition | Rail Conf. (75% / 100%) | Ego-Track Lock (75% / 100%) | Rail Adhesion μ (75% / 100%) | Passenger `S_stop` @ 100 km/h (75% / 100%) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Clear Dry (Baseline)** | **92.0%** | **100.0%** | **0.28** | **478 m** |
+| **Iranian Sandstorm / Dust** | 68.8% / **48.8%** | 77.8% / **55.6%** | 0.24 / 0.22 | 478 m / 478 m |
+| **Depth Fog / Mist** | 80.6% / 77.9% | 88.9% / 83.3% | 0.24 / 0.23 | 478 m / 478 m |
+| **Heavy Rain** | 93.6% / 88.9% | 100.0% / 100.0% | 0.17 / 0.13 | 478 m / 528 m |
+| **Blizzard / Ice** | 92.0% / 92.7% | 100.0% / 100.0% | 0.12 / **0.07** | 554 m / **910 m** |
+| **Tunnel / Low-Light** | 92.6% / 92.3% | 100.0% / 100.0% | 0.28 / 0.28 | 478 m / 478 m |
+
+**Key Engineering Finding:**
+- **Sandstorm / Dust** is the dominant *perception* failure mode (`-43.2%` confidence drop, Track Lock drops to `55.6%`) due to severe ochre scattering and contrast loss.
+- **Blizzard / Ice** is the dominant *braking physics* failure mode: even while vision retains `100%` track lock (`92.7%` conf.), low railhead adhesion (`μ = 0.07`) nearly **doubles** stopping distance (`478 m → 910 m`), proving why railway ADAS must tightly couple computer vision with longitudinal braking dynamics.
+
+Full raw measurements are archived in [`docs/trr_benchmark_results.csv`](docs/trr_benchmark_results.csv).
 
 ---
 
@@ -103,23 +135,26 @@ python backend/tests/test_railsight_core.py
 
 ---
 
-## Academic Citation (TRR / SAGE, 2026)
+## Academic Citation 
 
 If you use RailSight or its adverse weather evaluation concepts in academic work, please cite:
 
 ```bibtex
-@article{railsight_trr_2026,
-  title     = {Enhancing Rail Obstacle Detection Systems: Optimizing Accuracy in Adverse Weather Conditions},
-  journal   = {Transportation Research Record},
-  publisher = {SAGE Publications},
-  year      = {2026},
-  doi       = {10.1177/03611981261448537}
+@article{doi:10.1177/03611981261448537,
+author = {Ramin Fathi and Ahmad Mirabadi and Parsa Fakhri},
+title ={Enhancing Rail Obstacle Detection Systems: Optimizing Accuracy in Adverse Weather Conditions},
+
+journal = {Transportation Research Record},
+volume = {0},
+number = {0},
+pages = {03611981261448537},
+year = {2026},
+doi = {10.1177/03611981261448537}
 }
+
 ```
-*(Note: Update author field with your exact TRR publication metadata.)*
 
 ---
 
 ## License
 Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for details.
-```

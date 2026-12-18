@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { IncidentRecord, RobustnessPoint, TelemetryPacket } from "../types";
+import type { IncidentRecord, RobustnessPoint, TelemetryPacket, VideoItem } from "../types";
 
 async function postJson(url: string, body: Record<string, unknown>) {
   await fetch(url, {
@@ -13,6 +13,7 @@ export function useRailSight() {
   const [telemetry, setTelemetry] = useState<TelemetryPacket | null>(null);
   const [connected, setConnected] = useState(false);
   const [videos, setVideos] = useState<string[]>([]);
+  const [videoCatalog, setVideoCatalog] = useState<VideoItem[]>([]);
   const [incidents, setIncidents] = useState<IncidentRecord[]>([]);
   const [robustnessHistory, setRobustnessHistory] = useState<RobustnessPoint[]>([]);
   const wsRef = useRef<WebSocket | null>(null);
@@ -23,6 +24,7 @@ export function useRailSight() {
       if (res.ok) {
         const data = await res.json();
         setVideos(data.videos ?? []);
+        setVideoCatalog(data.catalog ?? []);
       }
     } catch {
       /* ignore while reconnecting */
@@ -73,7 +75,7 @@ export function useRailSight() {
             return next.length > 65 ? next.slice(next.length - 65) : next;
           });
         } catch {
-          /* ignore malformed frame */
+          /* ignore */
         }
       };
       ws.onclose = () => {
@@ -95,6 +97,7 @@ export function useRailSight() {
 
   const selectVideo = useCallback((filename: string) => postJson("/api/videos/select", { filename }), []);
   const updatePlayback = useCallback((body: Record<string, unknown>) => postJson("/api/playback", body), []);
+  const seekVideo = useCallback((seek_pct: number) => postJson("/api/playback", { seek_pct }), []);
   const updateTrain = useCallback((body: Record<string, unknown>) => postJson("/api/train", body), []);
   const updateWeather = useCallback((body: Record<string, unknown>) => postJson("/api/weather", body), []);
   const setVirtualHazard = useCallback((body: Record<string, unknown>) => postJson("/api/virtual-hazard", body), []);
@@ -107,11 +110,14 @@ export function useRailSight() {
     telemetry,
     connected,
     videos,
+    videoCatalog,
     incidents,
     robustnessHistory,
+    refreshVideos,
     refreshIncidents,
     selectVideo,
     updatePlayback,
+    seekVideo,
     updateTrain,
     updateWeather,
     setVirtualHazard,

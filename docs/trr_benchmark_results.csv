@@ -1,0 +1,26 @@
+weather_mode,weather_label,severity_pct,mean_rail_conf_pct,track_lock_pct,mean_visible_range_m,adhesion_mu,stopping_distance_100kmh_m,mean_seg_latency_ms
+fog,Depth Fog,0,92.0,100.0,169.5,0.28,478.0,114.3
+fog,Depth Fog,25,87.7,94.4,172.4,0.268,478.0,122.2
+fog,Depth Fog,50,85.7,94.4,164.8,0.255,478.0,117.9
+fog,Depth Fog,75,80.6,88.9,160.7,0.243,478.0,114.3
+fog,Depth Fog,100,77.9,83.3,159.4,0.23,478.0,127.1
+rain,Heavy Rain,0,92.0,100.0,169.5,0.28,478.0,114.3
+rain,Heavy Rain,25,91.7,100.0,169.3,0.243,478.0,111.3
+rain,Heavy Rain,50,92.7,100.0,179.7,0.205,478.0,153.6
+rain,Heavy Rain,75,93.6,100.0,171.1,0.168,478.0,226.9
+rain,Heavy Rain,100,88.9,100.0,111.0,0.13,528.2,193.7
+snow,Blizzard / Ice,0,92.0,100.0,169.5,0.28,478.0,114.3
+snow,Blizzard / Ice,25,92.4,100.0,169.2,0.228,478.0,205.4
+snow,Blizzard / Ice,50,91.5,100.0,174.6,0.175,478.0,198.5
+snow,Blizzard / Ice,75,92.0,100.0,165.9,0.123,553.5,203.5
+snow,Blizzard / Ice,100,92.7,100.0,183.9,0.07,909.5,209.2
+dust,Iranian Sandstorm,0,92.0,100.0,169.5,0.28,478.0,114.3
+dust,Iranian Sandstorm,25,82.3,88.9,179.7,0.265,478.0,282.5
+dust,Iranian Sandstorm,50,76.5,83.3,173.7,0.25,478.0,211.5
+dust,Iranian Sandstorm,75,68.8,77.8,169.3,0.235,478.0,206.9
+dust,Iranian Sandstorm,100,48.8,55.6,143.7,0.22,478.0,200.7
+low_light,Tunnel / Low-Light,0,92.0,100.0,169.5,0.28,478.0,114.3
+low_light,Tunnel / Low-Light,25,93.3,100.0,172.8,0.28,478.0,221.1
+low_light,Tunnel / Low-Light,50,93.1,100.0,171.0,0.28,478.0,201.6
+low_light,Tunnel / Low-Light,75,92.6,100.0,166.2,0.28,478.0,182.4
+low_light,Tunnel / Low-Light,100,92.3,100.0,150.7,0.28,478.0,184.9

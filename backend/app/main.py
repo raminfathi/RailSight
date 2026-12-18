@@ -1,31 +1,24 @@
 """
-RailSight — Phase 5A: FastAPI Backend Server.
-Provides:
-  - GET  /api/stream              : Live MJPEG Cab-View HUD video stream (~22 FPS steady)
-  - WS   /ws/telemetry            : Real-time JSON telemetry @ 12 Hz (ETCS DMI, BEV, Physics, Weather)
-  - GET  /api/config/profiles     : Train braking profiles (Urban Tram, Passenger, Heavy Freight)
-  - GET  /api/videos              : List Cab-View videos in sample_data/
-  - POST /api/videos/select       : Switch active video
-  - POST /api/playback            : Pause/Resume, FOV calibration, toggle OUTSIDE objects
-  - POST /api/train               : Update profile, speed, gradient, braked weight %, auto-brake
-  - POST /api/weather             : Update TRR 2026 Weather Lab sliders & adhesion coupling
-  - POST /api/virtual-hazard      : Inject/clear holographic virtual hazard for braking demos
-  - GET  /api/incidents           : Recent SQLite Black-Box incidents + snapshot URLs
-  - DELETE /api/incidents         : Clear incident log
-  - GET  /api/snapshots/{name}    : Retrieve saved JPEG hazard snapshot
+RailSight — v1.1 FastAPI Backend Server.
+Includes:
+  - Multi-clip video catalog + auto-generated thumbnails (/api/videos, /api/videos/{name}/thumb)
+  - Smooth timeline seeking (/api/playback { seek_pct })
+  - Formal ETCS JRU (Juridical Recording Unit) CSV & JSON Audit Report export
 """
 
 from __future__ import annotations
 
 import asyncio
 from contextlib import asynccontextmanager
+import csv
 from dataclasses import asdict
-from pathlib import Path
+import io
+import json
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -45,7 +38,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title="RailSight — Cab-View ADAS & Adverse Weather Lab API",
-    version="1.0.0",
+    version="1.1.0",
     lifespan=lifespan,
 )
 
@@ -58,9 +51,6 @@ app.add_middleware(
 )
 
 
-# ------------------------------------------------------------------
-# Request Schemas
-# ------------------------------------------------------------------
 class VideoSelectReq(BaseModel):
     filename: str
 
@@ -69,6 +59,7 @@ class PlaybackReq(BaseModel):
     paused: Optional[bool] = None
     show_outside: Optional[bool] = None
     fov_deg: Optional[float] = None
+    seek_pct: Optional[float] = None
 
 
 class TrainUpdateReq(BaseModel):
@@ -97,19 +88,13 @@ class VirtualHazardReq(BaseModel):
     label: str = "virtual_obstacle"
 
 
-# ------------------------------------------------------------------
-# Video Stream & Telemetry WebSocket
-# ------------------------------------------------------------------
 @app.get("/api/stream")
 async def video_stream():
     async def frame_generator():
         while True:
             jpg = engine.get_latest_jpeg()
-            yield (
-                b"--frame\r\n"
-                b"Content-Type: image/jpeg\r\n\r\n" + jpg + b"\r\n"
-            )
-            await asyncio.sleep(0.045)  # ~22 FPS steady stream
+            yield b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + jpg + b"\r\n"
+            await asyncio.sleep(0.045)
 
     return StreamingResponse(
         frame_generator(),
@@ -125,17 +110,14 @@ async def ws_telemetry(websocket: WebSocket):
             data = engine.get_latest_telemetry()
             if data:
                 await websocket.send_json(data)
-            await asyncio.sleep(0.08)  # ~12.5 Hz smooth cockpit updates
+            await asyncio.sleep(0.08)
     except WebSocketDisconnect:
         pass
 
 
-# ------------------------------------------------------------------
-# REST Controls
-# ------------------------------------------------------------------
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "telemetry_ready": bool(engine.get_latest_telemetry())}
+    return {"status": "ok", "version": "1.1.0", "telemetry_ready": bool(engine.get_latest_telemetry())}
 
 
 @app.get("/api/config/profiles")
@@ -145,7 +127,19 @@ def get_profiles():
 
 @app.get("/api/videos")
 def list_videos():
-    return {"videos": engine.list_videos()}
+    catalog = engine.list_video_catalog()
+    return {
+        "videos": [item["filename"] for item in catalog],
+        "catalog": catalog,
+    }
+
+
+@app.get("/api/videos/{filename}/thumb")
+def get_video_thumb(filename: str):
+    jpg = engine.get_video_thumbnail(filename)
+    if jpg is None:
+        raise HTTPException(status_code=404, detail="Video not found")
+    return Response(content=jpg, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=300"})
 
 
 @app.post("/api/videos/select")
@@ -157,7 +151,12 @@ def select_video(req: VideoSelectReq):
 
 @app.post("/api/playback")
 def update_playback(req: PlaybackReq):
-    engine.set_playback(paused=req.paused, show_outside=req.show_outside, fov_deg=req.fov_deg)
+    engine.set_playback(
+        paused=req.paused,
+        show_outside=req.show_outside,
+        fov_deg=req.fov_deg,
+        seek_pct=req.seek_pct,
+    )
     return {"ok": True}
 
 
@@ -189,6 +188,37 @@ def list_incidents(limit: int = 30):
     return {"incidents": engine.event_store.list_recent(limit=limit)}
 
 
+@app.get("/api/incidents/export.csv")
+def export_incidents_csv():
+    rows = engine.event_store.list_recent(limit=500)
+    fieldnames = [
+        "id", "timestamp_utc", "frame_index", "severity", "trigger_type", "reason",
+        "speed_kmh", "permitted_speed_kmh", "stopping_distance_m",
+        "hazard_distance_m", "ttc_s", "adhesion_mu", "weather_severity_pct", "snapshot_file",
+    ]
+    buf = io.StringIO()
+    writer = csv.DictWriter(buf, fieldnames=fieldnames)
+    writer.writeheader()
+    for row in rows:
+        writer.writerow({k: row.get(k) for k in fieldnames})
+    return Response(
+        content=buf.getvalue(),
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="RailSight_JRU_Audit_Report.csv"'},
+    )
+
+
+@app.get("/api/incidents/export.json")
+def export_incidents_json():
+    rows = engine.event_store.list_recent(limit=500)
+    payload = json.dumps({"system": "RailSight ETCS ADAS v1.1", "jru_incidents": rows}, indent=2)
+    return Response(
+        content=payload,
+        media_type="application/json",
+        headers={"Content-Disposition": 'attachment; filename="RailSight_JRU_Audit_Report.json"'},
+    )
+
+
 @app.delete("/api/incidents")
 def clear_incidents():
     engine.event_store.clear_all()
@@ -204,7 +234,6 @@ def get_snapshot(filename: str):
     return FileResponse(str(target), media_type="image/jpeg")
 
 
-# Serve built React ETCS DMI frontend automatically if dist/ exists
 FRONTEND_DIST = PROJECT_ROOT / "frontend" / "dist"
 if FRONTEND_DIST.exists():
     app.mount("/", StaticFiles(directory=str(FRONTEND_DIST), html=True), name="frontend")

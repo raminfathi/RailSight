@@ -91,6 +91,10 @@ export interface PerfTelemetry {
 
 export interface TelemetryPacket {
   frame_index: number;
+  total_frames: number;
+  current_time_s: number;
+  duration_s: number;
+  video_progress_pct: number;
   video_name: string | null;
   paused: boolean;
   fov_deg: number;
@@ -128,4 +132,15 @@ export interface IncidentRecord {
   adhesion_mu: number;
   weather_severity_pct: number;
   snapshot_file: string | null;
+}
+
+export interface VideoItem {
+  filename: string;
+  label: string;
+  duration_s: number;
+  fps: number;
+  width: number;
+  height: number;
+  total_frames: number;
+  thumb_url: string;
 }
