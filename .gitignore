@@ -21,6 +21,9 @@ sample_data/*.mov
 data/
 *.db
 
+# YOLO temporary training/prediction outputs
+runs/
+
 # Editor & Environment
 .env
 .vscode/
